@@ -17,7 +17,6 @@ Defines fuels accepted in reactor INSERT ports and consumed in fuel rods.
 |-------|------|----------|-------------|
 | `type` | string | yes | Must be `colossal_reactors:fuel`. |
 | `entries` | array of objects | yes | One object per fuel definition. |
-| `overwritable` | boolean | no | Default for entries in this file when an entry omits its own `overwritable`. |
 
 ## Entry object (`entries[]`)
 
@@ -34,7 +33,6 @@ Defines fuels accepted in reactor INSERT ports and consumed in fuel rods.
 | `units_per_waste` | int | no | `units_per_fuel` | Waste buffer units accumulated per `units_per_fuel` fuel burned (before `produce` scaling on eject). |
 | `base_rf_per_tick` | double | no | `200.0` | Base RF production scaling input. |
 | `base_fuel_units_per_tick` | double | no | `0.03` | Base fuel consumption curve input. Higher values consume more fuel; does not directly scale RF output. |
-| `overwritable` | boolean | no | from file `overwritable` | If `false` on an **existing** definition that is already non-overwritable, datapack entry is skipped. |
 
 Legacy keys still parsed: `units_per_item` (alias for `units_per_fuel`), `base_mb_per_tick` (alias for `base_fuel_units_per_tick`).
 
@@ -101,7 +99,7 @@ Any `{input}-{output}` combination is valid as long as `inputs` and `output` use
 
 `consume` / `produce` apply to the amount of the input/output medium per grant (1 item, 1 mB fluid, or 1 mB gas depending on `sub_type`).
 
-Merge: `fuel_id` is the map key; later files overwrite earlier definitions when allowed.
+Merge: `fuel_id` is the map key; later files overwrite earlier definitions.
 
 ## Waste buffer behaviour (runtime)
 
@@ -222,3 +220,5 @@ ServerEvents.recipes(event => {
   }).id('kubejs:fuel/uranium')
 })
 ```
+
+`overwritable` is obsolete and ignored if present.

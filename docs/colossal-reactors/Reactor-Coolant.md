@@ -15,7 +15,6 @@ Defines coolants for reactor INSERT ports: water/steam mode and RF modifiers.
 |-------|------|----------|-------------|
 | `type` | string | yes | Must be `colossal_reactors:coolant`. |
 | `entries` | array of objects | yes | One object per coolant definition. |
-| `overwritable` | boolean | no | Default for entries in this file. |
 
 ## Entry object (`entries[]`)
 
@@ -33,7 +32,6 @@ Defines coolants for reactor INSERT ports: water/steam mode and RF modifiers.
 | `overheating` | double | no | `1.0` | Stability / cooling strength when reactor instability is enabled. |
 | `fluid_color` | string or int | no | builtin water tint | **Legacy** — tanks now use the fluid's texture and tint (Mek-style). |
 | `output_color` | string or int | no | builtin steam tint | **Legacy** — same as above for output display. |
-| `overwritable` | boolean | no | from file | Same merge rule as fuel. |
 
 Legacy key: `consumes_fluid_for_steam` (boolean) maps to `reduce_rf_production`.
 
@@ -133,3 +131,5 @@ ServerEvents.recipes(event => {
   }).id('kubejs:coolant/water')
 })
 ```
+
+`overwritable` is obsolete and ignored if present.

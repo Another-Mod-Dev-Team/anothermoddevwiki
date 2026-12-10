@@ -7,7 +7,6 @@ This directory contains configuration files for custom potion effect plates.
 ```json
 {
   "type": "iska_utils:plates",
-  "overwritable": true,
   "plates": [
     {
       "plate_type": "effect",
@@ -87,10 +86,6 @@ This directory contains configuration files for custom potion effect plates.
 ## Notes
 
 - You can place potion plates like regular blocks. Entities standing on the plate will receive the configured effect.
-- If a plate configuration with the same ID is found in multiple files, the behavior depends on the `overwritable` flag:
-  - If a plate configuration has `overwritable: false`, it cannot be overwritten by other configurations
-  - If a plate configuration has `overwritable: true`, it can be overwritten by configurations loaded later
-  - The global `overwritable` flag applies to all plates in a file if not specified individually
 - Plates are sorted alphabetically by ID for registration purposes.
 - When `player_shift_disable` is true, players can avoid the effect by sneaking (shift key)
 - When `creative_tab` is false, the plate won't appear in creative tabs but can still be used with commands
@@ -145,3 +140,5 @@ Default plates (poison, weakness, slowness, damage, improved_damage, lethal_dama
 Configuration files in this directory override the internal defaults.
 
 Changes require a game restart to apply.
+
+`overwritable` is obsolete and ignored if present.

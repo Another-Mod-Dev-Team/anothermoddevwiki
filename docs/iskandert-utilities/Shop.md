@@ -96,7 +96,6 @@ Defines product categories in the shop.
 ```json
 {
   "type": "iska_utils:shop_category",
-  "overwritable": true,
   "categories": [
     {
       "id": "000_default",
@@ -150,7 +149,6 @@ Defines specific products available in the shop.
 ```json
 {
   "type": "iska_utils:shop_entry",
-  "overwritable": true,
   "entries": [
     {
       "id": "bread_default",
@@ -312,7 +310,6 @@ Currency list shows **compact** balances (K/M/B…). Hovering a currency line sh
 ```json
 {
   "type": "iska_utils:shop_entry",
-  "overwritable": true,
   "entries": [
     {
       "id": "copper_ingots_tag",
@@ -485,12 +482,11 @@ Reload: `/iska_lib_dev reload` (quick) or `/reload` (full). Also `/iska_utils_sh
 
 After using **`/iska_utils_shop edit`**, prefer a full **`/reload`** so the workspace files under `011_shop_edit_work_path` are applied like other datapack/KubeJS shop JSON. The editor autosaves files but does not reload the live shop by itself.
 
-## Overwritable
-
-- `overwritable: false` = File cannot be overwritten by other files
-- `overwritable: true` = File can be overwritten by files loaded later
-- Files are processed in alphabetical order
-
 ## Subdirectory Search
 
+Files are processed in alphabetical order.
+
+
 The system automatically searches for files in all subdirectories of the shop directory.
+
+`overwritable` is obsolete and ignored if present.

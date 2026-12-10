@@ -19,7 +19,6 @@ Builtin fallback: if no datapack entry loads, the mod applies internal defaults 
 |-------|------|----------|-------------|
 | `type` | string | yes | Must be `colossal_reactors:turbine_generation`. |
 | `entries` | array of objects | yes | One object per generation profile. |
-| `overwritable` | boolean | no | Default for entries in this file. |
 
 ## Entry object (`entries[]`)
 
@@ -30,9 +29,8 @@ Builtin fallback: if no datapack entry loads, the mod applies internal defaults 
 | `output` | string | no | `""` | Single **liquid** condensate (e.g. `minecraft:water`). |
 | `outputs` | array of strings | no | from `output` | See [Mekanism](#mekanism-steam-and-condensate-23000) for liquid + gas. |
 | `rf_production` | double | no | config `turbine_default_rf_per_steam_mb` | **RF per mB steam** consumed (not per bucket). JEI may show per-bucket for readability (`× 1000`). |
-| `overwritable` | boolean | no | from file | If `false` on an existing non-overwritable definition, entry is skipped. |
 
-Merge: `coolant_id` (generation id) is the map key; internal defaults are registered first, then datapack entries override when allowed.
+Merge: `coolant_id` (generation id) is the map key; internal defaults are registered first, then datapack entries override them.
 
 ## Simulation notes
 
@@ -120,3 +118,5 @@ ServerEvents.recipes(event => {
   }).id('kubejs:turbine/steam')
 })
 ```
+
+`overwritable` is obsolete and ignored if present.

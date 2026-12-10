@@ -5,14 +5,12 @@ This directory allows you to create command macros that can be executed directly
 > **Mod version:** Macros exist in older releases. **`message` steps** in macro `do` lists (same improved text format as command items and Suspicious Delivery) require **`3.4.0.0.0+`**. See [Command-Items](Command-Items#message-action).
 
 Macros are reloadable by /reload or /reloader. For other configs (command items, stage actions, shop, structures, Suspicious Delivery) use `/iska_lib_dev reload` for a quick reload.
-If you change a default generated file, set overwritable to false in the file.
 
 ## Format
 
 ```json
 {
   "type": "iska_utils:commands_macro",
-  "overwritable": true,
   "commands": [
     {
       "command": "reloader",
@@ -93,7 +91,6 @@ If you change a default generated file, set overwritable to false in the file.
 
 ### File Fields
 - `type`: Must be **"iska_utils:commands_macro"** [**required**]
-- `overwritable`: Whether the macros in this file can be overwritten by other files loaded later [optional, default: true]
 - `commands`: Array of command macro definitions [**required**]
 
 ### Macro Fields
@@ -161,7 +158,6 @@ You can implement sub-commands using the static parameter type and conditional e
 ```json
 {
   "type": "iska_utils:commands_macro",
-  "overwritable": false,
   "commands": [
     {
       "command": "sub_command",
@@ -263,10 +259,7 @@ With `DEF_OR` logic, ANY ONE of the specified conditions must be met.
 - If executed by a command block, the position of the command block is used
 - Changes require a game restart to apply
 - For security reasons, macros are limited to players with the appropriate permission level
-- When macros with the same command name are found in multiple files:
-  - If a file has `overwritable: false`, its macros cannot be overwritten
-  - If a file has `overwritable: true` or no overwritable field, its macros can be overwritten by later files
-  - Files are processed in alphabetical order
+- When macros with the same command name are found in multiple files, files are processed in alphabetical order.
 
 ## Adding Macros
 
@@ -380,3 +373,5 @@ A macro that cycles through different times of day with delays between changes.
 
 ### Weather Control
 A macro that changes weather conditions with appropriate timing.
+
+`overwritable` is obsolete and ignored if present.

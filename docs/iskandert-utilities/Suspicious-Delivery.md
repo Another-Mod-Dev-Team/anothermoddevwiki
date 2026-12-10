@@ -51,7 +51,6 @@ Or a flat file under `data/<namespace>/load/` with `"type": "iska_utils:suspicio
 ```json
 {
   "type": "iska_utils:suspicious_delivery",
-  "overwritable": true,
   "entries": [
     {
       "weight": 1,
@@ -83,7 +82,6 @@ Or a flat file under `data/<namespace>/load/` with `"type": "iska_utils:suspicio
 | Field | Description |
 |-------|-------------|
 | `type` | Must be `iska_utils:suspicious_delivery` |
-| `overwritable` | Optional; same semantics as other load JSON (default generation / overwrite protection) |
 | `entries` | Array of loot entries (preferred key) |
 | `entrities` | Legacy alias for `entries` (typo kept for backward compatibility) |
 
@@ -302,3 +300,5 @@ When `stages_logic` and `mods_logic` are **`AND` or `OR` only**, the whole entry
 
 - **Optional Mimic drop:** tag `iska_utils:curio_compat/mimic` (Dev) — see [Home — Configurable Tags](Home#configurable-tags). Default tag value is only `suspicious_delivery`.
 - **Command items** (same `message` action): [Command-Items](Command-Items)
+
+`overwritable` is obsolete and ignored if present.

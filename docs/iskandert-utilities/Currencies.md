@@ -33,7 +33,6 @@ Before Utilities **3.1.0.0.0**, some files used an unprefixed type; loaders stil
 ```json
 {
   "type": "iska_lib:shop_currency",
-  "overwritable": true,
   "currencies": [
     {
       "id": "null_coin",
@@ -93,3 +92,5 @@ Default icon uses the Library `null_coin` texture. Related: `iska_lib:iska_stage
 
 - [Shop](Shop) — categories, entries, editor, player/AutoShop GUI
 - [Home](Home) — command index
+
+`overwritable` is obsolete and ignored if present.

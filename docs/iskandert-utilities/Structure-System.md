@@ -27,13 +27,6 @@ Or `data/<namespace>/load/<file>.json` with the correct `"type"` (routed like ot
 
 **Reload:** `/reload`, `/iska_lib_dev reload`, or `/iska_utils_structure reload`.
 
-### Overwritable
-
-| Value | Behaviour |
-|-------|-----------|
-| `"overwritable": true` | Later packs / reloads may replace this definition when merging the same id |
-| `"overwritable": false` | Protected from overwrite — use for pack content you want to keep |
-
 ---
 
 ## Structure definition (`iska_utils:structure`)
@@ -41,7 +34,6 @@ Or `data/<namespace>/load/<file>.json` with the correct `"type"` (routed like ot
 ```json
 {
   "type": "iska_utils:structure",
-  "overwritable": false,
   "structure": [
     {
       "id": "my_mod-my_structure",
@@ -247,7 +239,6 @@ Right-click consumable: gives items, places a structure, consumes the stack.
 ```json
 {
   "type": "iska_utils:structure_monouse_item",
-  "overwritable": false,
   "structure": [
     {
       "id": "iska_utils-wither_grinder",
@@ -311,7 +302,6 @@ Right-click consumable: gives items, places a structure, consumes the stack.
 ```json
 {
   "type": "iska_utils:structure",
-  "overwritable": false,
   "structure": [
     {
       "id": "example-simple_house",
@@ -351,7 +341,6 @@ Right-click consumable: gives items, places a structure, consumes the stack.
 ```json
 {
   "type": "iska_utils:structure",
-  "overwritable": false,
   "structure": [
     {
       "id": "example-redstone_machine",
@@ -410,3 +399,5 @@ Right-click consumable: gives items, places a structure, consumes the stack.
 | `force` command fails | Structure lacks `can_force: true` |
 
 After editing datapacks: `/iska_lib_dev reload` or `/iska_utils_structure reload`.
+
+`overwritable` is obsolete and ignored if present.

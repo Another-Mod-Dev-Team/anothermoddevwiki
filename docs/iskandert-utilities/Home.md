@@ -2,7 +2,7 @@
 
 ## Notices
 
-**The documentation provided uses the old folder structure; from version 3.0.0.0.0 onwards, configs are datapacks, but the syntax remains the same. The issue with the overwritable file being regenerated on disk is gone.**
+**The documentation provided uses the old folder structure; from version 3.0.0.0.0 onwards, configs are datapacks, but the syntax remains the same.**
 
 **This document provides an overview of the commands and scripting systems provided by the Iska Utils mod.**
 
@@ -255,8 +255,6 @@ See the README.md file in the iska_utils_macros folder for a complete example an
 For a **quick reload** without restarting, use `/iska_lib_dev reload` (OP level 2). This reloads: command items, stage actions, stage items, shop, structures, factory recipes, Suspicious Delivery loot table, Ancient Tablet recipes, **Arcane Dictionary** trait pool. It does not reload macros.
 
 For a **full reload**, use the standard `/reload` command or the mod's `/reloader` macro. This reloads all configs including macros.
-
-If you change a default generated file, set `overwritable` to `false` in the file to prevent it from being regenerated.
 
 ## Overridable Content
 
