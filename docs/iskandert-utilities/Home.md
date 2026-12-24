@@ -271,8 +271,10 @@ These stages can be assigned via datapack/macro. **Curse stages** are scalable: 
   * **Use:** Removed when the player wakes up.
   * **Where:** `PlayerSleep`.
 
-- **`iska_utils_internal-CH:<year>`** (e.g. `iska_utils_internal-CH:2025`)
-  * **Use:** Dynamic stages per year (Calendar/Date events).
+- **Seasonal login gifts** (player, once per year). `DateEvents` sets the matching stage on login during the window, then does not give the item again that year. A death-safe marker is also stored in `PlayerPersisted`.
+  * **`iska_utils_internal-CH:<year>`** (e.g. `iska_utils_internal-CH:2025`) — Gift, **20–30 December**.
+  * **`iska_utils_internal-champagne:<year>`** (e.g. `iska_utils_internal-champagne:2026`) — Entropic Champagne, **1–10 January**.
+  * **`iska_utils_internal-lasting_candy:<year>`** (e.g. `iska_utils_internal-lasting_candy:2026`) — Lasting Candy, **26 October–5 November**.
   * **Where:** `DateEvents`.
 
 ## Advanced Features
