@@ -4,7 +4,7 @@ This directory allows you to create command macros that can be executed directly
 
 > **Mod version:** Macros exist in older releases. **`message` steps** in macro `do` lists (same improved text format as command items and Suspicious Delivery) require **`3.4.0.0.0+`**. See [Command-Items](Command-Items#message-action).
 
-Macros are reloadable by /reload or /reloader. For other configs (command items, stage actions, shop, structures, Suspicious Delivery) use `/iska_lib_dev reload` for a quick reload.
+Macros reload with `/reload`, `/reloader`, or `/iska_lib_dev reload`.
 
 ## Format
 
@@ -257,7 +257,7 @@ With `DEF_OR` logic, ANY ONE of the specified conditions must be met.
 
 - Commands are executed in the context of the player who triggered the macro
 - If executed by a command block, the position of the command block is used
-- Changes require a game restart to apply
+- `/reload` or `/iska_lib_dev reload` reloads macros without a restart
 - For security reasons, macros are limited to players with the appropriate permission level
 - When macros with the same command name are found in multiple files, files are processed in alphabetical order.
 

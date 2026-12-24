@@ -32,6 +32,7 @@ Defines a **logical duct id**: transport kinds, quantity/rate/speed, Sequential 
   ],
   "connect_with_compatbile": true,
   "disabled_features": [],
+  "title": "duct.mypack.fast_item_duct.node",
   "rendering": {
     "always_opaque": false,
     "default_texture": "another_dynamics:block/duct/item/item_duct_0_light",
@@ -55,9 +56,61 @@ Defines a **logical duct id**: transport kinds, quantity/rate/speed, Sequential 
 | `connect_with_compatbile` | no | Typo alias kept; whether to connect with compatible networks |
 | `disabled_features` | no | Feature keys always off (alias `disabled_feathures`) |
 | `forbidden_features` | no | Same vocabulary; locked until a module is present on the face/duct (aliases `module_features`, `upgrade_features`) |
+| `title` | no | Node screen title override: a lang key (translated when the key has a lang entry) or a literal string. Blank/missing keeps the derived `{ns}.{path→.}.node` key |
+| `activation_code` | no | Optional string. While not activated (see [Activation codes](#activation-codes-activation_code)), the definition's `unknown_flux` transport kind is suppressed |
+| `auto_surge` | no | Optional plain array of energy forms to convert on faces: `"op_energy"`, `"zaps"` (see [Auto-surge](#auto-surge-auto_surge)) |
 | `restrictions` | no | Optional object wrapping the feature fields above instead of root |
 | `rendering` | no | Textures / models / `always_opaque` |
 | `neoforge:conditions` | no | Standard NeoForge load conditions (e.g. `mod_loaded`) |
+
+## Activation codes (`activation_code`)
+
+Optional top-level string. Codes are matched **case-insensitively** (trimmed). While the code is not
+activated, the `unknown_flux` kind of the definition is registered as suppressed: the definition
+still loads, placed ducts degrade with the existing fallback behavior, and the kind stays unusable.
+
+Two activation sources (either is sufficient):
+
+1. **Java API** — any mod calls `DuctActivationRegistry.requestActivation("code")` (e.g. during its
+   own mod init). Session-scoped.
+2. **Datapack** — files in the requiring mod/pack under `data/<ns>/load/duct_activation/*.json`:
+
+```json
+{
+  "code": "my-secret-code",
+  "mods": ["somemod", "anothermod"],
+  "mods_logic": "all"
+}
+```
+
+- `mods` (optional): entry applies only when every (`mods_logic: "all"`, default) or any
+  (`mods_logic: "any"`) of the listed mod ids is loaded.
+- Re-evaluated on every datapack reload; the registry is intentionally non-persistent.
+
+Ducts placed from definitions whose code was **never** activated again remain orphan-degraded
+(accepted behavior; re-activating the code makes new placements usable again — old ducts keep their
+degraded state until replaced).
+
+## Auto-surge (`auto_surge`)
+
+Optional top-level plain array. After the plain-FE transport pass, each enabled energy face also
+runs the declared conversions (only while the source mod is present):
+
+```json
+"auto_surge": ["op_energy"]
+```
+
+| Form | Versions | Behavior |
+|------|----------|----------|
+| `op_energy` | **1.21.1 only** (Draconic Evolution) | 1:1 OP↔FE through the face buffers; uses `IOPStorage` when the neighbor exposes it, plain FE otherwise. On 26.1.2 the value is inert (no Draconic). Modules with `for: "op_energy.*"` affect rate/quantity/speed of this form. |
+| `zaps` | both (FTB Industrial Contraptions) | Rate resolved by reflection from `ZapFEConversion.rate()`; fallback `energy_conversion.500_zapsFeRateFallback` in the AD config. |
+
+**The `unknown_flux` form is no longer supported** — declaring it logs a warning and the entry is
+ignored (native Unknown Flux transport via `iska_lib` replaced the conversion).
+
+**Builtin duct JSONs do not declare `op_energy` or `zaps`** — those forms are provided for
+third-party datapacks (or future builtin use). Conversions run only on faces whose transport mask
+enables energy, and no-op silently when the counterpart storage is missing.
 
 ## Sound list
 
@@ -228,7 +281,7 @@ Requires optional **Iskandert's Library** (`iska_lib`). Same field shape as `for
 | `extract` | Default extract per action |
 | `transfer` | Legacy transfer field (compatibility) |
 | `rate.default` / `rate.min` | Ticks between actions |
-| `ray_color` | Optional; default `#2b576c` if omitted |
+| `ray_color` | Optional; default `#384994` if omitted (old default `#2b576c`) |
 | `ray_alpha` | Path visibility (client uses `iska_lib:unknown_flux_hit`) |
 
 If `iska_lib` is not loaded, the `unknown_flux` `can_transport` row is **skipped** (other lanes on the same duct still load). AD 1.3.0.1.0 does not ship a builtin duct with this `dec`.
@@ -282,6 +335,11 @@ Alias: `special:upgrades` → `special:modules`. Field aliases for the forbidden
 | `mode:extraction_filtering` |
 | `mode:retrieving` |
 | `mode:retrieving_extraction` |
+| `mode:retriever_filter` |
+
+`mode:retriever_filter` (hybrid, items) combines **retrieving pull** on the face with
+**filter-gated passive insertion**: insertion is accepted only when the item passes the filter bank,
+while the face also schedules retrieving pulls like `mode:retrieving`.
 
 ### Routing
 
@@ -317,10 +375,22 @@ Suffix is always one of: `allow`, `deny`, `precedence`.
 |-------------|
 | `list:extraction_filtering:<bank>:<suffix>` |
 | `list:retrieving_extraction:<bank>:<suffix>` |
+| `list:retriever_filter:<bank>:<suffix>` |
 
-Examples: `list:extraction:allow`, `list:extraction_filtering:extractor:deny`, `list:retrieving_extraction:retriever:precedence`, `list:none:filter:allow`.
+Examples: `list:extraction:allow`, `list:extraction_filtering:extractor:deny`, `list:retrieving_extraction:retriever:precedence`, `list:none:filter:allow`, `list:retriever_filter:filter:allow`.
 
 Use these to strip modes, routing options, filter syntax, or list editing from a duct type without changing Java.
+
+## GUI and interaction behavior with locked features
+
+When a feature is unavailable (`disabled_features`, or `forbidden_features` with no module on the face), the GUI and interaction mirror the restriction:
+
+- **Filter lists / precedence**: the allow-list, deny-list and deny-first/allow-first buttons are greyed out and not clickable when both lists are disabled (feature locked or capacity `0`), with an "inactive" tooltip.
+- **Channel letter**: when `special:channel` is locked, the channel box renders locked on **A** over a grey background, with a dedicated "locked on A" tooltip. The existing hub multi-transport lock is unchanged.
+- **Routing defaults**: newly placed ducts (and ducts clamped after a datapack reload) pick the **first usable routing mode** in enum order instead of a hardcoded `nearest`; FE/heat lanes are clamped the same way.
+- **Replacement**: replacing a duct with one whose `disabled_features` / `forbidden_features` lock features the placed duct is actively using (modes, routing, channel, filter syntax/lines) is **rejected** with the `another_dynamics.duct_replace.features_locked` message.
+- **Shift+click**: on an identical duct (no replace session active) or an incompatible target, shift-click performs a **normal placement** instead of failing; the triple-shift project/mass-convert chain still works once a replace session (`DuctReplaceArm`) is active.
+- **Node title**: the node screen title uses the `title` field (see top-level fields) when present; otherwise the derived `{ns}.{path→.}.node` key.
 
 ## Builtin logical ids (shipped)
 
@@ -328,7 +398,7 @@ Use these to strip modes, routing options, filter syntax, or list editing from a
 |----|--------|
 | `another_dynamics:item_duct` | Items |
 | `another_dynamics:fluid_duct` | Fluids |
-| `another_dynamics:flux_duct` | FE |
+| `another_dynamics:flux_duct` | FE ("Redstone Flux Duct" / "Fluxdotto Redstone" since the rename; internal id unchanged) |
 | `another_dynamics:gas_duct` | Mek gas + `neoforge:mod_loaded` mekanism |
 | `another_dynamics:heat_duct` | Heat insulation 10; `module_slots: 1`; Mek condition |
 | `another_dynamics:universal_duct` | All kinds in one definition |
@@ -340,3 +410,7 @@ Project ducts are a separate block (not a `declare_duct` logical type for conver
 - Override balance by shipping replacement JSON with the **same `id`** and higher datapack priority, or add new ids and wire recipes/items yourself.
 - Extra module slots or alternate tiers need both datapack definitions and matching registered items/recipes.
 - Prefer `disabled_features` over forking Java for simple pack constraints.
+- Ship activation JSONs (`data/<ns>/load/duct_activation/`) from the mod or pack that owns the
+  `activation_code`; never rely on activation persisting between launches (registry is derived).
+- Do not add `"op_energy"` / `"zaps"` expecting builtin ducts to use them — they are inert on builtin
+  definitions by design; declare a custom duct id with `auto_surge` instead.

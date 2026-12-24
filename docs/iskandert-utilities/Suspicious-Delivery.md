@@ -14,8 +14,8 @@
 
 | Source | Behavior |
 |--------|----------|
-| **Wandering Trader — trade** | Listed in the `wandering_trader/uncommon` trade pool (`data/iska_utils/villager_trade/wandering_trader/suspicious_delivery_12.json` … `_16.json`). Cost: **12 emeralds** (datapack), up to **8** uses per offer. |
-| **Wandering Trader — fallback trade** | If a trader spawns without a Suspicious Delivery offer from datapacks, the mod **injects** one offer (12–16 emeralds, 8 uses). At most **one** Suspicious Delivery trade per trader (duplicates are removed). |
+| **Wandering Trader — trade** | The mod adds one listing per cost count to the Wandering Trader **rare** trade pool. Default cost: `minecraft:emerald;12-16` (`002_suspicious_delivery_trade_cost`). Each offer has **1** use. |
+| **Wandering Trader — fallback trade** | If a trader joins without a Suspicious Delivery offer, the mod **injects** one (same cost range). At most **one** Suspicious Delivery trade per trader (duplicates are removed and remaining offers are capped to 1 use). |
 | **Wandering Trader — drop** | **50%** chance to drop one Suspicious Delivery when the trader is killed. |
 | **Mimic (optional)** | If the **Artifacts** mod is loaded, a **5%** loot pool on the Mimic can drop one item from tag `iska_utils:curio_compat/mimic` (default: `suspicious_delivery` only). Artifacts inside the **Suspicious Delivery** are **not** dropped directly by the Mimic. |
 
@@ -105,7 +105,7 @@ Same action types as command items (`execute`, `message`, `delay`, `if`, per-act
 
 | Action | JSON | Description |
 |--------|------|-------------|
-| **Drop** | `{ "drop": "namespace:item_id" }` | Spawns one item entity at the player (optional — entries can be message/command only). |
+| **Drop** | `{ "drop": "namespace:item_id", "count": 1 }` | Spawns item entities at the player. Optional `count` (default `1`, clamped `>= 1`). Entries can be message/command only. |
 | **Message** | `{ "message": { ... } }` | See [Command Items — Message action](Command-Items#message-action). |
 | **Execute** | `{ "execute": "..." }` | Runs as the player (`@s`, `~ ~ ~`). Command text is passed through unchanged. |
 | **Delay** | `{ "delay": 20 }` | Waits N ticks before the next action (async per player). |
@@ -139,7 +139,7 @@ While opening a **Suspicious Delivery**, the player’s **Luck** and **Bad Luck*
 
 **Unluck** (`net < 0`): symmetric with `effective = −net`, rerolling while `luck > 0` and toward `luck ≤ −1000` / `≤ −10000`.
 
-If no entry in the pool reaches the forced threshold, the current pick is kept (debug log).
+If no entry in the pool reaches the forced threshold (or all 64 attempts miss), the roll **falls back to the nearest available tier**: Fortune takes the highest `luck` below the threshold; Unluck takes the lowest `luck` above it.
 
 ### Example: nested Suspicious Delivery
 
@@ -219,11 +219,12 @@ Example — bomb (not bulk-eligible; default `quick_open: false`):
 
 Built-in `data/iska_utils/load/iska_utils_suspicious_delivery/suspicious_delivery.json` includes:
 
-- `drop_of_entropy` (`luck: 10000`) — **only when Artifacts is not loaded** (`mods: [{ "mod": "artifacts", "is": false }]`)
-- `cursed_key` (`luck: 10000`) — **only when Artifacts is loaded** (`mods: [{ "mod": "artifacts", "is": true }]`); same weight slot as Drop of Entropy, mutually exclusive
-- Artifacts `luck` 100–1200 (weight **100**, `cursed_candle` **75**); nested **85**; bomb (mask) **50**; **Arcane Dictionary** **50** / `luck: 30`; entropy **30** (rarest by weight among scripted outcomes)
-- Nested Suspicious Delivery (`luck: 0`, drops another `suspicious_delivery`)
-- Bomb entry above (`luck: -10`, `jeimode: mask`)
+- `drop_of_entropy` ×5 (`weight: 30`, `luck: 10`) — **only when Artifacts is not loaded** (`mods: [{ "mod": "artifacts", "is": false }]`)
+- `cursed_key` (`weight: 30`, `luck: 1000`) — **only when Artifacts is loaded** (`mods: [{ "mod": "artifacts", "is": true }]`)
+- Nested Suspicious Delivery (`weight: 85`, `luck: 0`)
+- Bomb (`weight: 50`, `luck: -10`, `jeimode: mask`)
+- Relics (typical weights **75–125**, `luck` roughly **50–1200**): Chosen Cheese, Totem of Pain, Necrotic Crystal Heart, Sharpened Bone, Ancient Tablet, Durable Shears, Ritual Gauntlet, Calling Bell, Busted Crown, The Deception, Ice Diamond, Old Brick, Coarsely Forged Ring, The Roots, Entropic Clock, Runic Dice, Ancient Star, Miniature Tent, **Regal Cushion**, **Shadow's Monocle**, Arcane Dictionary, Mining Equitizer, Arcane Candle
+- Highest default `luck`: Chosen Cheese **1200**, Totem of Pain **1100**, Cursed Key / Necrotic Crystal Heart **1000** (tier-3 Fortune `luck ≥ 1000`). No default entry uses `luck ≥ 10000`, so extreme Fortune falls back to the highest available `luck`.
 
 Override by adding your own file in a datapack with the same `type`; ensure it is the winning file if multiple packs define one.
 

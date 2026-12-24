@@ -4,14 +4,14 @@
 
 **The documentation provided uses the old folder structure; from version 3.0.0.0.0 onwards, configs are datapacks, but the syntax remains the same.**
 
-**This document provides an overview of the commands and scripting systems provided by the Iska Utils mod.**
+**This document provides an overview of the commands and scripting systems provided by the Iska Utils mod.** Current default content matches **Iskandert's Utilities `3.13.5.0.0`**.
 
 | Minecraft | Iskandert's Library |
 |-----------|---------------------|
-| **26.1.2** | Always — core systems use **Iskandert's Library** |
-| **1.21.1** | From **Iskandert's Utilities 3.6.0.0.0** onwards (install **both** mods on 1.21.1 for current releases) |
+| **26.1.2** | Required — **`[1.14.0.1.0,)`** |
+| **1.21.1** | Required from **Iskandert's Utilities 3.6.0.0.0** onwards — **`[1.14.0.1.0,)`** |
 
-**Some features may not strictly require Iskandert's Utilities** (Iskandert's Library alone is enough for part of the stack); **installing both mods is still recommended**. Most datapack `type` values stay **`iska_utils:XXX`**. Exception: shop currencies use canonical **`iska_lib:shop_currency`** (aliases `iska_utils:shop_currency` / `shop_valute` still work — see [Currencies](Currencies)). On **26.1.2**, several commands were renamed to **`iska_lib_*`** (for example `/iska_lib_stage`) but behave the same way.
+**Some features may not strictly require Iskandert's Utilities** (Iskandert's Library alone is enough for part of the stack); **installing both mods is still recommended**. Most datapack `type` values stay **`iska_utils:XXX`**. Exception: shop currencies use canonical **`iska_lib:shop_currency`** (aliases `iska_utils:shop_currency` / `shop_valute` still work — see [Currencies](Currencies)). On both **1.21.1** and **26.1.2**, several commands use **`iska_lib_*`** (for example `/iska_lib_stage`) but behave the same way.
 
 **FTB Teams (optional):** Shop team sync with FTB Teams runs only if the **`ftbteams`** mod is installed. FTB Library alone is not enough. If `ftbteams` is absent, internal shop teams still work.
 
@@ -29,7 +29,7 @@
 
 ## Commands Added by the Mod
 
-**In 26.1.2, some commands have been renamed to `iska_lib_*`, but they work in exactly the same way.**
+**On current 1.21.1 and 26.1.2, some commands use `iska_lib_*`, but they work in exactly the same way.**
 
 ### `/iska_utils_macro list|test`
 
@@ -72,7 +72,8 @@
 ### `/iska_lib_dev`
 
 - `hand` - Dumps the item in hand (ID, components, tags) for debugging
-- `reload` - Reloads Utils dynamic configs without a full `/reload` (command items, stage actions, shop, structures, factory, Suspicious Delivery, Ancient Tablet, Arcane Dictionary). Requires Iska Utils + OP level 2.
+- `reload` - Reloads Utils dynamic configs without a full `/reload` (command items, macros, potion plates, stage actions, shop, structures, factory, Suspicious Delivery, Ancient Tablet, Arcane Dictionary). Requires Iska Utils + OP level 2.
+- `reload stages` - Reloads stage-block definitions when Another Stages is installed.
 - `wiki` - Prints a clickable link to the developers wiki ([Another Mod Dev Wiki](https://www.anothermoddevwiki.eu/))
 
 ### `/iska_utils_shop reload|info|balance|edit`
@@ -120,12 +121,14 @@ Starting with version 3.0.0.0.0, configs are **datapacks**, not external scripts
 
 All files are JSON. **Rule (Library `1.12.0.0.0+`):** `data/<any_namespace>/load/<any_subdir>/…` — namespace and folder under `load/` are free; loaders match the root **`type`**. Recommended folder names below are conventions only.
 
+`overwritable` is obsolete and ignored if present. Omitting it is fine. The field belonged to the old auto-rewrite of generated files, before configs moved to datapack bundles.
+
 Before version 3.0.0.0.0 the default base directory (can be changed in the mod's config file) was `kubejs/external_scripts`.
 
 Files are identified by their `type` parameter:
 
 - `iska_utils:commands_macro` - For declaring custom commands that group multiple commands with various conditions and parameters.
-  * Location: `kubejs/external_scripts/iska_utils_macros/` (legacy) or datapack paths as documented per feature
+  * Location: `data/<namespace>/load/iska_utils_macros/` (legacy kubejs/external_scripts path is no longer the load tree)
 
 - `iska_utils:command_item` - For declaring items that execute a series of commands, including macros.
   * Location: `data/<namespace>/load/iska_utils_command_items/`
@@ -149,10 +152,11 @@ Files are identified by their `type` parameter:
 
 - `iska_lib:liquid` / `iska_lib:gas` - Liquid and gas definitions (**Library `1.12.0.0.0+`**). Gases rise and dissipate instead of spreading.
   * Location: `data/<namespace>/iska_lib/liquids/<id>.json` or `…/iska_lib/gases/<id>.json`
-  * Documentation: [Liquid-Declare](Liquid-Declare)
+  * Documentation: [Liquid-&-Gas-Declare](Liquid-&-Gas-Declare)
 
 - `iska_utils:plates` - For declaring custom plates that apply potion effects, direct damage, or predefined statuses like fire and freeze.
-  * Location: `data/<namespace>/load/…` (see [Potion-Plates](Potion-Plates))
+  * Location: any `data/<namespace>/load/…` with this `type` (recommended `load/iska_utils_plates/`; startup also scans Library `bootstrap.datapack_paths`)
+  * Documentation: [Potion-Plates](Potion-Plates)
 
 - `iska_utils:structure` - Multi-block structure definitions (placer item, machine, commands). Loaded by Utilities; core registry in **Iskandert's Library** on 1.21.1.
   * Location: `data/<namespace>/load/iska_utils_structure_definitions/`
@@ -202,6 +206,26 @@ Blacklist for the Swiss Wrench. Blocks in this tag cannot be rotated by the Swis
 - **Default:** vanilla beds (`#minecraft:beds`)
 Extend via datapack: create `data/c/tags/block/wrench_not_rotate.json` (or your namespace) with `replace: false` and add block IDs to `values`.
 
+### Tag: `iska_utils:arcane_artifacts` (item)
+
+Classifies **arcane artifacts**. Busted Crown, Calling Bell, and Arcane Echo count distinct equipped types from this tag.
+
+Default members: `totem_of_pain`, `cursed_candle`, `busted_crown`, `ritual_gauntlet`, `the_deception`, `necrotic_crystal_heart`, `shadows_monocle`, `miniature_tent`, `calling_bell`, `arcane_dictionary`, `entropic_ring`.
+
+Extend via datapack: `data/iska_utils/tags/item/arcane_artifacts.json` with `replace: false`.
+
+### Tag: `iska_utils:arcane/inventory` (item)
+
+Nested tag of relics that **also count from the player inventory** (hands / offhand / inventory) for Busted Crown, Calling Bell, and Arcane Echo. An item must be in **both** `#iska_utils:arcane_artifacts` and this tag. Default: `cursed_candle` only.
+
+Extend via datapack: `data/iska_utils/tags/item/arcane/inventory.json` with `replace: false`.
+
+### Tag: `iska_utils:delivery_recycle` (item)
+
+Items that recycle into **3 Drops of Entropy** (crafting table or Factory). Default includes Suspicious Delivery rewards plus `regal_cushion` and `shadows_monocle`. Holiday items such as Lasting Candy and Christmas Baubles are **not** in the default tag.
+
+Extend via datapack: `data/iska_utils/tags/item/delivery_recycle.json` with `replace: false`.
+
 ## Internal Stages
 
 The mod uses stages with the `iska_utils_internal-` prefix for internal logic. The following are documented for Dev and integrations.
@@ -228,8 +252,16 @@ These stages can be assigned via datapack/macro. **Curse stages** are scalable: 
   * **Effect:** Ensures the Fanpack is actually present; do not assign manually for flight.
 
 - **`iska_utils_internal-greedy_shield_equip`** (player)
-  * **Use:** Indicates that the Greedy Shield is equipped.
+  * **Use:** Indicates that the Greedy Shield is equipped in Curios. The shield also works from hands via `GreedyShieldItem.isGreedyShieldActive`.
   * **Where:** `GreedyShieldItem`, `LivingIncomingDamageEventHandler`.
+
+- **`iska_utils_internal-regal_cushion_equip`** (player)
+  * **Use:** Regal Cushion is equipped in Curios (fast sleep + Regal Well Rested). The cushion is **not** an arcane artifact.
+  * **Where:** `ArtifactEquipStages`, `RegalCushionItem`.
+
+- **`iska_utils_internal-shadows_monocle_equip`** (player)
+  * **Use:** Shadow's Monocle is equipped in Curios (lethal-damage save).
+  * **Where:** `ArtifactEquipStages`, `ShadowsMonocleItem`.
 
 - **`iska_utils_internal-necro_crystal_heart_equip`** (player)
   * **Use:** Indicates that the Necrotic Crystal Heart is equipped.
@@ -252,7 +284,7 @@ See the README.md file in the iska_utils_macros folder for a complete example an
 
 ### Command Reloading
 
-For a **quick reload** without restarting, use `/iska_lib_dev reload` (OP level 2). This reloads: command items, stage actions, stage items, shop, structures, factory recipes, Suspicious Delivery loot table, Ancient Tablet recipes, **Arcane Dictionary** trait pool. It does not reload macros.
+For a **quick reload** without restarting, use `/iska_lib_dev reload` (OP level 2). This reloads: command items, macros, potion plate configs, stage actions, stage items, shop, structures, factory recipes, Suspicious Delivery loot table, Ancient Tablet recipes, **Arcane Dictionary** trait pool, and Library tool AOE overlays. **New** potion plate ids and Library tool / fluid ids still need a restart.
 
 For a **full reload**, use the standard `/reload` command or the mod's `/reloader` macro. This reloads all configs including macros.
 
@@ -273,8 +305,8 @@ Detailed pages for developers:
 | Mod conditions in load JSON (`mods`, `mods_logic`, `mod_conditions`) | [Command-Items](Command-Items#mod-conditions-3500000), [Command-Macros](Command-Macros#mod-conditions-3500000), [Stage-Actions](#/another-stages/Stage-Actions#mod-conditions-3500000); stage items → [Another Stages](#/another-stages/Stage-Items) | **3.5.0.0.0+** |
 | Stage items (gating) | [Stage-Items](Stage-Items) (Moved notice) · [AS wiki](#/another-stages/Stage-Items) | Utils → Library `1.12+` → Another Stages |
 | Stage actions | [Stage-Actions (Another Stages)](#/another-stages/Stage-Actions) | Any `load/…` + type / `iska_lib:` alias: **Library `1.12.0.0.0+`** |
-| Liquid & Gas JSON (Library) | [Liquid-Declare](Liquid-Declare) | **Library `1.12.0.0.0+`** (`iska_lib:liquid` / `iska_lib:gas`; bootstrap paths in Library config) |
+| Liquid & Gas JSON (Library) | [Liquid-&-Gas-Declare](Liquid-&-Gas-Declare) | **Library `1.12.0.0.0+`** (`iska_lib:liquid` / `iska_lib:gas`; bootstrap paths in Library config) |
 | Tool AOE / Library tools | [Tools-Declare](Tools-Declare) | **Library `1.12.0.0.0+`** (`iska_lib:tools`; JSON creates `iska_lib:<id>` at startup; harvest via `incorrect_for_drops` tag; `durability` = max uses; Java binds any mod item) |
-| Potion plates | [Potion-Plates](Potion-Plates) |
+| Potion plates | [Potion-Plates](Potion-Plates) | any `load/…` + type; startup uses Library `bootstrap.datapack_paths`; new plate ids need restart |
 | Shop | [Shop](Shop) | **3.12.0.0.0+** for namespaced types / tags / AutoShop fluid·gas·RF / command·stage ([Shop](Shop#since-3120000--typed-entries-tags-autoshop-fluidgasrf-commandstage)); legacy bare `item` still loads |
 | Structures | [Structure-System](Structure-System) |

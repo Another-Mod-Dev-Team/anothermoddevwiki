@@ -90,9 +90,10 @@ Background texture `textures/gui/backgrounds/ancient_table.png` is **200×190** 
 
 | Key | Default | Description |
 |-----|---------|-------------|
-| `304_chaosChargesPerItem` | `1000` | Charges on a full Drop of Chaos |
-| `305_ancientTableCraftTicks` | `80` | Ticks per craft |
-| `306_ancientTableIoSlots` | `63` | Logical input/output slot count |
+| `entropy.000_charge_per_drop` | `1000` | Internal entropy charges per Drop of Entropy (also Arcane Dictionary) |
+| `ancient_table.100_max_stored` | `10000` | Maximum entropy stored in the Ancient Table fuel buffer |
+| `ancient_table.101_craft_ticks` | `10` | Ticks per craft |
+| `ancient_table.102_io_slots` | `63` | Logical input/output slot count |
 
 ### Automation
 
@@ -262,16 +263,18 @@ You have the right ingredients but inserted them in the **wrong sequence** (firs
 
 ### 1. Default — Entropy Crystal (mod jar)
 
-First entry in `data/iska_utils/recipe/ancient_tab/ancient_tab.json` — unordered, 12 slots total:
+First entry in `data/iska_utils/recipe/ancient_tab/ancient_tab.json` — unordered:
 
 ```json
 {
   "type": "iska_utils:ancient_tab",
   "entries": [
     {
+      "id": "entropy_crystal",
+      "fuel_cost": 10,
       "require": [
-        { "id": "#c:gems/amethyst", "count": 8 },
-        { "id": "iska_utils:drop_of_entropy", "count": 4 }
+        { "id": "#c:gems/amethyst", "count": 6 },
+        { "id": "iska_utils:entropic_agglomeration", "count": 1 }
       ],
       "produce": [ "iska_utils:entropy_crystal" ]
     }
@@ -279,24 +282,26 @@ First entry in `data/iska_utils/recipe/ancient_tab/ancient_tab.json` — unorder
 }
 ```
 
-**Inputs:** 8× any amethyst gem tag + 4× Drop of Entropy, in **any** slot positions (tablet) or input layout (table). **Output:** 1× Entropy Crystal.
+**Inputs:** 6× any amethyst gem tag + 1× Entropic Agglomeration, in **any** slot positions (tablet) or input layout (table). **Output:** 1× Entropy Crystal. Toggle: `balance.001_ancient_tab_entropy_crystal`.
 
 ---
 
 ### 2. Default — Unstable Entropy Catalyst (mod jar)
 
-Second entry in the same `ancient_tab.json` — unordered, 29 slots:
+Second entry in the same `ancient_tab.json` — unordered:
 
 ```json
 {
   "type": "iska_utils:ancient_tab",
   "entries": [
     {
+      "id": "unstable_catalyst",
+      "fuel_cost": 10,
       "require": [
-        { "id": "#c:ingots/copper", "count": 16 },
-        { "id": "iska_utils:drop_of_entropy", "count": 8 },
-        { "id": "#c:nether_stars", "count": 4 },
-        "minecraft:dragon_breath"
+        { "id": "#c:ingots/copper", "count": 8 },
+        { "id": "#c:gems/diamond", "count": 2 },
+        { "id": "iska_utils:entropic_agglomeration", "count": 1 },
+        { "id": "#c:nether_stars", "count": 1 }
       ],
       "produce": [ "iska_utils:unstable_entropy_catalyst" ]
     }
@@ -304,7 +309,9 @@ Second entry in the same `ancient_tab.json` — unordered, 29 slots:
 }
 ```
 
-**Inputs:** 16× copper ingot tag, 8× Drop of Entropy, 4× nether star tag, 1× Dragon's Breath. **Output:** 1× Unstable Entropy Catalyst.
+**Inputs:** 8× copper ingot tag, 2× diamond gem tag, 1× Entropic Agglomeration, 1× nether star tag. **Output:** 1× Unstable Entropy Catalyst. Toggle: `balance.002_ancient_tab_unstable_entropy_catalyst`.
+
+Default third entry (`id: "spawner"`, `fuel_cost: 10`): 12× netherite bars tag + 1× Unstable Entropy Catalyst → `minecraft:spawner`. Toggle: `balance.003_ancient_tab_spawner`.
 
 ---
 
@@ -647,12 +654,13 @@ ServerEvents.recipes(event => {
 
 ## Default mod recipes (summary)
 
-Single file `recipe/ancient_tab/ancient_tab.json` with two `entries`:
+Single file `recipe/ancient_tab/ancient_tab.json` with three `entries`:
 
-| Entry | Slots | Output |
-|-------|-------|--------|
-| 1 | 12 | `entropy_crystal` |
-| 2 | 29 | `unstable_entropy_catalyst` |
+| Entry | Fuel | Output |
+|-------|------|--------|
+| `entropy_crystal` | 10 | `entropy_crystal` |
+| `unstable_catalyst` | 10 | `unstable_entropy_catalyst` |
+| `spawner` | 10 | `minecraft:spawner` |
 
 Full JSON: see **Examples 1–2** above.
 
@@ -662,10 +670,10 @@ Tag: `iska_utils:delivery_recycle` (`data/iska_utils/tags/item/delivery_recycle.
 
 | Channel | Location |
 |---------|----------|
-| Factory | any `recipe/**/*.json` with `"type": "iska_utils:factory"` — default: `recipe/factory/factory_sources.json` (`"#iska_utils:delivery_recycle"`) |
-| Crafting table | `recipe/mixed/shapeless/delivery_recycle_to_entropy.json` |
+| Factory | any `recipe/**/*.json` with `"type": "iska_utils:factory"` — default: `recipe/factory/factory_sources.json` (`"#iska_utils:delivery_recycle"` → **3** Drops of Entropy) |
+| Crafting table | `recipe/mixed/shapeless/delivery_recycle_to_entropy.json` (ingredient `"#iska_utils:delivery_recycle"`, result count **3**) |
 
-**Note:** Vanilla crafting JSON tag syntax differs between **1.21.1** (`{ "tag": "iska_utils:delivery_recycle" }`) and **1.26** (`"#iska_utils:delivery_recycle"` string). Use the correct file per game version.
+On current **1.21.1** and **26.1.2**, the default recycle recipe uses the `"#namespace:path"` tag string.
 
 ## JEI
 

@@ -241,6 +241,6 @@ Same format as [Suspicious Delivery](Suspicious-Delivery) messages:
 - Command items load from all datapacks under `load/iska_utils_command_items/` (and flat `load/` files with the correct `type`). Definitions are **merged** by item `id`; later packs can override the same id depending on load order.
 - Built-in defaults (e.g. `iska_utils-world_init`) ship in the mod jar; datapack files extend or override them.
 - Item ids use the form `iska_utils-<id>` in JSON (`id` field without namespace prefix in the file; the registry adds the mod prefix).
-- For a full server reload including macros, use `/reload` or a macro that runs it; `/iska_lib_dev reload` reloads load-tree JSON (command items, stage actions, shop, structures, **Suspicious Delivery**, etc.) without restarting the server.
+- For a full server reload, use `/reload` or a macro that runs it; `/iska_lib_dev reload` reloads load-tree JSON (command items, macros, stage actions, shop, structures, **Suspicious Delivery**, etc.) without restarting the server.
 
 `overwritable` is obsolete and ignored if present.

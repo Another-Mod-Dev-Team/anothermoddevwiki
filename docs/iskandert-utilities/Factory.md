@@ -55,7 +55,7 @@ Mod convention: `data/iska_utils/recipe/factory/` (mappings + shaped crafting fo
       "input": "#iska_utils:delivery_recycle",
       "amount": 1,
       "select": [
-        { "output": "iska_utils:drop_of_entropy", "amount": 1 }
+        { "output": "iska_utils:drop_of_entropy", "amount": 3 }
       ]
     }
   ]
@@ -338,7 +338,7 @@ When enabled in server config (see **dev** below), the Factory accepts any input
 
 When `004_factory_stonecutter_enabled` is `false`, the Factory only accepts inputs defined by `iska_utils:factory` datapacks.
 
-Default mappings: `data/iska_utils/recipe/factory/factory_sources.json` (dye berry → dyes, delivery recycle tag → drop of entropy).
+Default mappings: `data/iska_utils/recipe/factory/factory_sources.json` (dye berry → dyes, delivery recycle tag → **3** Drops of Entropy, Entropic Fungus → 1 Drop of Entropy).
 
 Block crafting (shaped): `data/iska_utils/recipe/factory/factory.json` — normal `minecraft:crafting_shaped`, not `iska_utils:factory`.
 

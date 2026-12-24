@@ -1,6 +1,10 @@
 # Potion Plates
 
-This directory contains configuration files for custom potion effect plates.
+Datapack JSON for custom plates. Any `data/<namespace>/load/…` file (namespace and folder under `load/` are free) loads when the root `"type"` is `iska_utils:plates` (legacy alias `iska_utils:potion_plates`). Recommended folder: `load/iska_utils_plates/`.
+
+**Startup:** plate ids must be known before registries freeze, so the mod also reads Library config **`bootstrap.datapack_paths`** (KubeJS `kubejs/data`, `datapacks`, Open Loader, Global Packs, …). Zip/jar packs are read in place.
+
+**Reload:** `/reload` or `/iska_lib_dev reload` refreshes configs for plates that are already registered. **New plate ids** need a game restart so the block/item can register.
 
 ## Configuration Format
 
@@ -120,25 +124,12 @@ For multiple tooltip lines (e.g., `tooltip_lines: 2`), add both keys:
 
 ## Example File Locations
 
-- KubeJS: `kubejs/external_scripts/iska_utils_plates/custom_plates.json`
+- Any datapack: `data/<namespace>/load/<any_subdir>/custom_plates.json` with `"type": "iska_utils:plates"`
+- Recommended: `data/<namespace>/load/iska_utils_plates/custom_plates.json`
+- Those roots come from Library `bootstrap.datapack_paths` at startup (for example `kubejs/data/...`)
 
 ## Default Plates
 
-Default plates (poison, weakness, slowness, damage, improved_damage, lethal_damage, fire, freeze, cobweb) are registered internally and always available.
-Configuration files in this directory override the internal defaults.
-
-Changes require a game restart to apply.}
-```
-
-## Example File Locations
-
-- KubeJS: `kubejs/external_scripts/iska_utils_plates/custom_plates.json`
-
-## Default Plates
-
-Default plates (poison, weakness, slowness, damage, improved_damage, lethal_damage, fire, freeze, cobweb) are registered internally and always available.
-Configuration files in this directory override the internal defaults.
-
-Changes require a game restart to apply.
+Default plates (poison, weakness, slowness, damage, improved_damage, lethal_damage, fire, freeze, cobweb) ship in `data/iska_utils/load/iska_utils_plates/default_plates.json` and are also registered internally as fallback. Datapack files override those defaults.
 
 `overwritable` is obsolete and ignored if present.

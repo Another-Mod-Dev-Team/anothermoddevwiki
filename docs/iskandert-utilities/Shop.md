@@ -4,7 +4,7 @@ Shop with team support, multiple currencies, categories and stages.
 
 **Currencies** (catalog, defaults, Library types): **[Currencies](Currencies)**.
 
-Starting with version of Iskandert's Utilites 3.1.0.0.1 & Iskandert's Library 1.1.0.0.1, the iska_utils_debug/iska_utils_library hand command provides the exact, working syntax for cases involving NBT/CompoundTag for items.
+Starting with Iskandert's Utilities 3.1.0.0.1 and Iskandert's Library 1.1.0.0.1, `/iska_lib_dev hand` provides the exact working syntax for cases involving NBT/CompoundTag for items.
 
 ## Shop Editor (`/iska_utils_shop edit`)
 

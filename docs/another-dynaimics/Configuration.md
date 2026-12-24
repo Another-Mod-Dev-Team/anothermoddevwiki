@@ -1,6 +1,6 @@
 # Configuration
 
-Common config file: `another_dynamics-common.toml` (NeoForge config).
+Common config file: `another_dynamics-common.toml`; client config file: `another_dynamics-client.toml` (NeoForge configs).
 
 Leave **`dev`** options off for players and production servers.
 
@@ -19,6 +19,22 @@ Leave **`dev`** options off for players and production servers.
 | Key | Default | Description |
 |-----|---------|-------------|
 | `100_ductGlobalStallDrainGuard` | `true` | When a duct’s item stall drain makes no progress, skip that duct for a few ticks (TPS-friendly). `false` keeps only the finer per-face throttle. |
+
+## `rays` — client config
+
+Beam visuals are built-in: energy/heat/Unknown Flux rays always render as translucent square-section beams (tint comes from the duct JSON `ray_color`; thickness 0.20 blocks). The legacy particle render styles have been removed.
+
+| Key | Default | Description |
+|-----|---------|-------------|
+| `010_rayTtlTicks` | `30` | Client ray lifetime in ticks (`another_dynamics-client.toml`). While a flow keeps re-sending paths the beam stays at full alpha; when the flow stops it fades out over the last 5 ticks. `0` disables ray rendering entirely (no beams). |
+
+## `energy_conversion`
+
+Fallback rates for auto-surge energy forms (see [Declare Duct](Declare-Duct#auto-surge-auto_surge)). Only consulted for ducts whose JSON declares the form in `auto_surge`, and only when the source mod exposes no rate of its own.
+
+| Key | Default | Description |
+|-----|---------|-------------|
+| `500_zapsFeRateFallback` | `4` | FE per Zaps when FTB IC does not expose `ZapFEConversion.rate()`. |
 
 ## Balance
 

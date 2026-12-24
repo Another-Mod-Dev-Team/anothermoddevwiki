@@ -10,14 +10,14 @@ Pack authors configure **which traits appear in the pool**, their **weights**, *
 |-------|------|
 | Drop of Entropy | [Ancient-Tablet-and-Table](Ancient-Tablet-and-Table) (entropy chain) |
 | Suspicious Delivery | [Suspicious-Delivery](Suspicious-Delivery) |
-| Entropy materials (player guide) | in-game Patchouli / guides |
+| Entropy materials (player guide) | in-game GuideME |
 
 ## Obtaining (default mod jar)
 
 | Source | Notes |
 |--------|--------|
-| **Suspicious Delivery** | Pool entry: `weight: 50`, `luck: 30`, `jeimode: show` — same **weight** as the fake bomb entry (`weight: 50`); lower `luck` than top artifacts, so **Luck** potions reroll toward higher-`luck` rewards. |
-| **Recycling** | Tag `iska_utils:delivery_recycle` — one **Drop of Entropy** via crafting table or **Factory**. |
+| **Suspicious Delivery** | Pool entry: `weight: 50`, `luck: 300`, `jeimode: show` — same **weight** as the fake bomb entry; `luck` sits in the mid relic band, so **Luck** potions reroll toward higher-`luck` rewards. |
+| **Recycling** | Tag `iska_utils:delivery_recycle` — **three Drops of Entropy** via crafting table or **Factory**. |
 
 ---
 
@@ -29,7 +29,7 @@ Pack authors configure **which traits appear in the pool**, their **weights**, *
 | Per-trait **weight**, **luck**, **ent_cha**, **color**, **cat**, **only_curio** | Yes | — |
 | **Mod / stage gates** (`mods`, `stages`, `*_logic`) | Yes — **3.5.0.0.0+** | Runtime evaluation (see below) |
 | **Catalyst** specs (`item_id` or `#tag`) | Yes | Matching logic only |
-| **Trait gameplay** (damage, armor, potions, XP, etc.) | **No** — needs `ArcaneDictionaryEffect` in mod | 22 built-in traits (see below) |
+| **Trait gameplay** (damage, armor, potions, XP, etc.) | **No** — needs `ArcaneDictionaryEffect` in mod | 27 built-in traits (see below) |
 | **Reroll** (XP cost, trait count/level curves) | **No** | Server config |
 | **Per-trait strength** (Glass Skin reflect, Agility speed, etc.) | **No** | Server config |
 | **Entropy fuel** (absorb drops, max storage, consume every 5 s) | **No** | Server config + hardcoded behaviour |
@@ -175,6 +175,11 @@ These `enchant` IDs have gameplay code in the mod. Datapacks may re-weight, reca
 | `iska_utils:last_stand` | Resistance at low HP |
 | `iska_utils:grave_debt` | Slowness at high HP; movement speed when wounded |
 | `iska_utils:tier_resonance` | Lowers other traits’ entropy consume by Apotheosis world tier (**Apotheosis only** — pool entry uses `mods: apotheosis`) |
+| `iska_utils:curse_of_pain` | Applies Curse of Pain to self |
+| `iska_utils:curse_of_useless` | Chance to disable the dictionary’s other traits |
+| `iska_utils:arcane_echo` | Bonus damage on hit, scaled by counted arcane artifacts (`#iska_utils:arcane_artifacts`; inventory relics also need `#iska_utils:arcane/inventory`) |
+| `iska_utils:entropic_capacity` | Raises stored entropy capacity |
+| `iska_utils:entropic_rage` | Extra damage vs Wandering Traders |
 
 Removing an entry from the datapack removes it from rolls. Adding a **new** `enchant` ID requires a mod release that registers that effect.
 
