@@ -32,7 +32,7 @@ Library exposes `RecipeBlockBridge`; Another Stages registers as the provider wh
 | `recipe_viewer` / overlay corner / tooltips               | Another Stages 1.0.0.0.0                   |
 | Optional action-bar (`feedback.recipe_blocked_actionbar`) | Another Stages 1.0.0.0.0                   |
 | JEI recognition of additional modded recipes | Another Stages 1.1.0.0.0 |
-| Additional mod integrations; supported mods vary by Minecraft version — see [Compatibility list](#compatibility-list-full-support) | Another Stages 1.1.0.0.0 |
+| Additional mod integrations — see [Compatibility list](#compatibility-list-full-support) | Depends on mod version and Minecraft version |
 
 ---
 
