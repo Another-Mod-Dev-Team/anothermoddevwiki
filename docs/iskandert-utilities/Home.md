@@ -15,6 +15,8 @@
 
 **FTB Teams (optional):** Shop team sync with FTB Teams runs only if the **`ftbteams`** mod is installed. FTB Library alone is not enough. If `ftbteams` is absent, internal shop teams still work.
 
+**Library `1.16.0.0.0`:** team sync uses an ordered provider list (`teamProviderPriority`, FTB Teams first by default). See [Teams](Teams). Claim queries (external mods + admin claims) are documented on [Claims](Claims).
+
 **`list all` / `clear all` (stages):** `list all` shows **world**, **player**, and **team** stages for the target (default `@s`; the team line includes the resolved team name from the shop/FTB mapping). `clear all` clears **player**, **world**, and **team** stages for the target’s team (world stages are global; other teams are not cleared).
 
 ## Table of Contents
@@ -114,6 +116,19 @@ Team management (from Iskandert's Library; not `iska_utils_team`):
 ### FTB Quests (Library 1.10+)
 
 Optional types `iska_lib:iska_stage` and `iska_lib:iska_currency` (task + reward). See [Currencies](Currencies) and [Shop](Shop).
+
+### Ember's Questing (Library 1.16+)
+
+When **`embersquesting`** is installed, the Library registers the same type ids for Ember quest files:
+
+| Type | Role | Fields |
+|------|------|--------|
+| `iska_lib:iska_stage` task | Completes when the stage condition matches. Rechecks on tick and on Library `StageHooks` (stage add/remove). Progress goes back to `0` if the condition later fails. | `stage` (required), `scope` (`player`/`world`/`team`, default `player`), `is` (default `true`: must have the stage; `false`: must **not** have it). Unknown `scope` is treated as `player`. Does **not** use Ember's own `stage` task. |
+| `iska_lib:iska_stage` reward | Adds or removes a Library stage for that player / world / team | `stage`, `scope` (same as the task), `mode` (`add` default, or `remove`). Unknown `mode` is treated as `add`. Auto-claim. Does **not** grant Ember stages. |
+| `iska_lib:iska_currency` task | Team shop currency on the player's Library / shop team | `currency` (default `null_coin`), `amount` (default `1`), `consume` (default `true`: click Submit to pay; `false`: completes while the balance is enough, no debit). Unknown currency ids never complete. |
+| `iska_lib:iska_currency` reward | Adds or removes team currency | `currency`, `amount`, `remove` (default `false` = add). Team reward. Unknown currency ids are a no-op. |
+
+Requires Ember's Text API at runtime. Ember already has its own `stage` task for **Ember** stages; `iska_lib:iska_stage` talks to Library / Another Stages stages. HQM / Questlog / Better Questing are not integrated.
 
 ## Scripting
 
@@ -309,6 +324,8 @@ Detailed pages for developers:
 | Stage actions | [Stage-Actions (Another Stages)](#/another-stages/Stage-Actions) | Any `load/…` + type / `iska_lib:` alias: **Library `1.12.0.0.0+`** |
 | Liquid & Gas JSON (Library) | [Liquid-&-Gas-Declare](Liquid-&-Gas-Declare) | **Library `1.12.0.0.0+`** (`iska_lib:liquid` / `iska_lib:gas`; bootstrap paths in Library config) |
 | Tool AOE / Library tools | [Tools-Declare](Tools-Declare) | **Library `1.12.0.0.0+`** (`iska_lib:tools`; JSON creates `iska_lib:<id>` at startup; harvest via `incorrect_for_drops` tag; `durability` = max uses; Java binds any mod item) |
+| Teams (provider priority) | [Teams](Teams) | **Library `1.16.0.0.0+`** |
+| Claims (admin + external respect) | [Claims](Claims) | **Library `1.16.0.0.0+`** |
 | Potion plates | [Potion-Plates](Potion-Plates) | any `load/…` + type; startup uses Library `bootstrap.datapack_paths`; new plate ids need restart |
 | Shop | [Shop](Shop) | **3.12.0.0.0+** for namespaced types / tags / AutoShop fluid·gas·RF / command·stage ([Shop](Shop#since-3120000--typed-entries-tags-autoshop-fluidgasrf-commandstage)); legacy bare `item` still loads |
 | Structures | [Structure-System](Structure-System) |

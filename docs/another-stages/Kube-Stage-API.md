@@ -2,14 +2,15 @@
 
 [← Home](Home) · [Stage-Runtime](Stage-Runtime) · [Stage-Items](Stage-Items)
 
-**Canonical catalog** of the KubeJS binding `AnotherStages`: **query**, **mutate**, and **registerStage** helpers. Use them with normal JavaScript control flow (`if` / `else` / `for` / `while` / …) in **`server_scripts`**.
+**Canonical catalog** of the KubeJS binding `AnotherStages`: **query**, **mutate**, **registerStage**, and **dimension return** helpers. Use them with normal JavaScript control flow (`if` / `else` / `for` / `while` / …) in **`server_scripts`**.
 
-These call **IskaLib `StageRegistry` only**. They are **not** KubeJS’s built-in stage system — do not mix the two.
+Stage query / mutate / register call **IskaLib `StageRegistry`**. They are **not** KubeJS’s built-in stage system — do not mix the two. `returnFromDimension` is an Another Stages teleport helper for stay-timer / visit scripts; it is not a stage grant.
 
 | Feature | Since |
 |---------|--------|
 | Query / mutate binding | Another Stages 1.0.0.0.0 |
 | `registerStage` / `registerStages` | Another Stages 1.0.0.0.0 |
+| `returnFromDimension` | Another Stages 1.1.0.0.0 |
 
 ---
 
@@ -18,7 +19,7 @@ These call **IskaLib `StageRegistry` only**. They are **not** KubeJS’s built-i
 | System | What it is | Where |
 |--------|------------|--------|
 | **Script control flow** | Classic JS: `if`, `else`, `for`, `for…of`, `while`, `&&` / `\|\|` / `!`, early `return` — with `AnotherStages.playerHasStage` / `addPlayerStage` / … | **This page** |
-| **Restriction managers** | Persistent gating rules: `.logicAnd()` / `.logicOr()` / `.logicDefOr()` / `.logicDefAnd()` / `.stages([...])` / `.when([...], …)` (and JSON equivalents) | [Stage-Items](Stage-Items), [Stage-Recipes](Stage-Recipes), [Stage-Blocks](Stage-Blocks), [Stage-Guis](Stage-Guis) |
+| **Restriction managers** | Persistent gating rules: `.logicAnd()` / `.logicOr()` / `.logicDefOr()` / `.logicDefAnd()` / `.stages([...])` / `.when([...], …)` (and JSON equivalents) | [Stage-Items](Stage-Items), [Stage-Recipes](Stage-Recipes), [Stage-Blocks](Stage-Blocks), [Stage-Guis](Stage-Guis), [Stage-Claims](Stage-Claims), [Stage-Dimensions](Stage-Dimensions) |
 | **JSON Stage Actions** | Datapack actions on stage add/remove | [Stage-Actions](Stage-Actions) |
 | **Lifecycle / commands** | `stageChanged`, `call_action`, sync | [Stage-Runtime](Stage-Runtime) |
 
@@ -460,6 +461,43 @@ Datapack alternative and Stage Generator export: [Stage-Runtime](Stage-Runtime),
 
 ---
 
+## Catalog — `returnFromDimension`
+
+Teleport helper for Kube stay-timer and visit scripts. Same origin / fallback / overworld path as stage eject. Full examples: [Stage-Dimensions](Stage-Dimensions).
+
+### `AnotherStages.returnFromDimension(player)`
+
+| | |
+|--|--|
+| **What it does** | Returns the player using RAM origin (`lastOrigin` / 5–30s history). If that origin is missing, locked, unloaded, or the same as the current dim: the current dim's rule `fallback`, then `minecraft:overworld`. Landing on origin uses history / saved pose / safe stand. Landing on fallback or overworld uses spawn / safe stand. Returns `true` if the teleport started. |
+| **Default** | RAM origin from this session. After logout the RAM origin is gone. |
+| **Accepted values** | Server `Player`. Other values return `false`. |
+| **How it combines** | Locking rule on the current dim supplies `fallback`. If nothing locks, highest-`priority` rule that lists the current dim and has a non-blank `fallback`. |
+| **Side effects** | Server `teleportTo`. Works when `mixins.dimension_travel` is off. Spectators and an in-progress eject return `false`. |
+| **Does *not* do** | Does **not** fire `dimensionDenied`. Does **not** send the dimension-locked action bar. Does **not** unlock dimensions. Does **not** replace `.restrict()`. |
+
+```js
+// RAM origin this session; fallback if the player logged out inside the dim
+AnotherStages.returnFromDimension(player)
+```
+
+### `AnotherStages.returnFromDimension(player, from, x, y, z)`
+
+| | |
+|--|--|
+| **What it does** | Same helper with an **explicit** origin dimension and pose — typical `dimensionEntered` `from` / `fromX/Y/Z`, or `persistentData` after a restart. If `from` is usable, teleports to those xyz. If `from` is blank or unusable: rule `fallback`, then overworld. Returns `true` if the teleport started. |
+| **Default** | No implicit xyz. Blank `from` skips origin. |
+| **Accepted values** | Server `Player`; `from` registry id string; xyz doubles. |
+| **How it combines** | Same fallback lookup as the one-argument overload. |
+| **Side effects** | Same teleport / mixin-off behaviour. |
+| **Does *not* do** | Does **not** look up 5–30s history when `from` is usable — it uses the given xyz. Does **not** fire `dimensionDenied`. Does **not** send the lock message. |
+
+```js
+AnotherStages.returnFromDimension(player, event.from, event.fromX, event.fromY, event.fromZ)
+```
+
+---
+
 ## Mapping note (JSON logics ↔ JS)
 
 | Restriction / JSON idea | Script-flow equivalent (this page) |
@@ -469,7 +507,7 @@ Datapack alternative and Stage Generator export: [Stage-Runtime](Stage-Runtime),
 | `OR` | `a \|\| b` |
 | `DEF_*` + `.when([i], …)` branches | Nested `if` / separate blocks for **script** reactions — **not** a replacement for persistent restrict rules |
 
-For **gating** items/recipes/blocks/guis that must stay active and show in JEI, keep using [Stage-Items](Stage-Items) (and sibling) managers or datapack JSON.
+For **gating** items/recipes/blocks/guis/claims/dimensions that must stay active, keep using [Stage-Items](Stage-Items) (and sibling) managers or datapack JSON. Claim locks: [Stage-Claims](Stage-Claims). Dimension locks and Kube stay-timer / visit examples: [Stage-Dimensions](Stage-Dimensions).
 
 ---
 
@@ -477,5 +515,5 @@ For **gating** items/recipes/blocks/guis that must stay active and show in JEI, 
 
 - [Stage-Runtime](Stage-Runtime) — `stageChanged`, `call_action`, client sync, reload
 - [Stage-Items](Stage-Items) — restriction fluent (`.logic*` / `.when`) still valid
-- [Stage-Recipes](Stage-Recipes) · [Stage-Blocks](Stage-Blocks) · [Stage-Guis](Stage-Guis)
+- [Stage-Recipes](Stage-Recipes) · [Stage-Blocks](Stage-Blocks) · [Stage-Guis](Stage-Guis) · [Stage-Claims](Stage-Claims) · [Stage-Dimensions](Stage-Dimensions)
 - [Stage-Actions](Stage-Actions) — JSON actions on add/remove

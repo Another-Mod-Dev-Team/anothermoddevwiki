@@ -56,6 +56,10 @@ Currency admin (OP level 2) — full docs: [Currencies](Currencies):
 
 When **FTB Quests** is installed, Library registers `iska_lib:iska_stage` and `iska_lib:iska_currency` (task + reward). Currency details: [Currencies](Currencies).
 
+### Ember's Questing (optional, Iskandert's Library 1.16+)
+
+When **`embersquesting`** is installed, Library registers the same type ids for Ember quest files. Field table: [Home](Home). Currency details: [Currencies](Currencies). Ember's Text API is required at runtime.
+
 Quick datapack reload for Utils `load/**`: `/iska_lib_dev reload` (requires Utils wired).
 
 ## Player Shop / AutoShop browse filters

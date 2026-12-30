@@ -4,7 +4,7 @@
 
 ## What this page covers
 
-When **two or more** stage restriction rules match the **same target** (same block / item / recipe / menu) and their stage conditions are active at the same time, Another Stages must pick which rule “wins” for exclusive effects (mimic, JEI mode, hidden name, GUI message, …).
+When **two or more** stage restriction rules match the **same target** (same block / item / recipe / menu / claim / dimension) and their stage conditions are active at the same time, Another Stages must pick which rule “wins” for exclusive effects (mimic, JEI mode, hidden name, GUI / dimension message, dimension eject `fallback`, …).
 
 This page documents that **resolution flow** and the shared **`priority`** field.
 
@@ -14,15 +14,16 @@ It does **not** teach matchers or stage conditions — use:
 - [Stage Recipes](Stage-Recipes)
 - [Stage Blocks](Stage-Blocks)
 - [Stage Guis](Stage-Guis)
+- [Stage Dimensions](Stage-Dimensions)
 
 ---
 
 ## Resolution flow
 
-Numbered runtime path (all four systems share the same idea):
+Numbered runtime path (these systems share the same idea):
 
 1. **Load** restrictions from Kube (`AnotherStagesEvents.restrictions` / legacy managers) and datapack JSON (`another_stages:stage_*` and legacy item types).
-2. At runtime, **collect candidates** whose matchers hit the target (block id / item / recipe / menu).
+2. At runtime, **collect candidates** whose matchers hit the target (block id / item / recipe / menu / claim / dimension).
 3. **Filter by stage conditions** (`stages` + `stages_logic`). Rules whose stages do not apply are dropped.
 4. If **zero** candidates remain → unlocked / no lock for that check.
 5. If **one** remains → that rule applies (`priority` is irrelevant).
@@ -36,7 +37,7 @@ Craft / process lock on recipes still blocks if **any** stage-active rule matche
 
 | | |
 |--|--|
-| **Kube** | `.priority(n)` on `event.items` / `.recipes` / `.blocks` / `.guis` builders |
+| **Kube** | `.priority(n)` on `event.items` / `.recipes` / `.blocks` / `.guis` / `.dimensions` builders |
 | **JSON** | `"priority": n` on each restriction object |
 | **Default** | `0` if omitted |
 | **Accepted values** | Any `int` (negative allowed; still “higher wins”) |
@@ -48,6 +49,7 @@ Craft / process lock on recipes still blocks if **any** stage-active rule matche
 | Feature | Since |
 |---------|--------|
 | `priority` / `.priority(n)` on items, recipes, blocks, guis | Another Stages 1.0.0.0.0 |
+| `priority` / `.priority(n)` on dimensions | Another Stages 1.1.0.0.0 |
 
 ---
 
@@ -106,6 +108,7 @@ Commands: `/iska_lib_stage add player @s stage_a` (and `stage_b`). Same API exis
 | **Blocks** | Single winner: mimic, camouflage, unbreakable, messages, tooltips from the highest-`priority` active rule. |
 | **Recipes** | Craft/process stays locked if **any** active rule matches. JEI `recipe_viewer` / overlay corner / exclusive presentation use the highest-`priority` rule. |
 | **Guis** | Sorted by priority; message / primary close feedback prefer the highest-`priority` `block_open` rule. Slot / item gates may still OR across active rules. |
+| **Dimensions** | Any matching active rule locks. Highest `priority` supplies the action-bar message and that lock's `fallback`. A lower rule cannot unlock. Portal cancel does not use `fallback`. |
 | **Items** | Priority picks **primary** for exclusive presentation (viewer mode, hidden name). Some effects (cases, consequences) may still **stack** across active rules. |
 
 ---
@@ -116,4 +119,5 @@ Commands: `/iska_lib_stage add player @s stage_a` (and `stage_b`). Same API exis
 - [Stage Recipes](Stage-Recipes)
 - [Stage Blocks](Stage-Blocks)
 - [Stage Guis](Stage-Guis)
+- [Stage Dimensions](Stage-Dimensions)
 - [Home](Home)

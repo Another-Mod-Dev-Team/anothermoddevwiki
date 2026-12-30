@@ -98,6 +98,22 @@
           "title": "Stage Blocks"
         },
         {
+          "page": "Stage-Claim",
+          "title": "Stage Claim"
+        },
+        {
+          "page": "Stage-Claims",
+          "title": "Stage Claims"
+        },
+        {
+          "page": "Stage-Curios",
+          "title": "Stage Curios"
+        },
+        {
+          "page": "Stage-Dimensions",
+          "title": "Stage Dimensions"
+        },
+        {
           "page": "Stage-Generator",
           "title": "Stage Generator"
         },
@@ -116,6 +132,14 @@
         {
           "page": "Stage-Runtime",
           "title": "Stage Runtime"
+        },
+        {
+          "page": "Stage-Spells",
+          "title": "Stage Spells"
+        },
+        {
+          "page": "Stage-Zones",
+          "title": "Stage Zones"
         }
       ],
       "links": [
@@ -212,6 +236,10 @@
           "title": "Arcane Dictionary"
         },
         {
+          "page": "Claims",
+          "title": "Claims"
+        },
+        {
           "page": "Command-Items",
           "title": "Command Items"
         },
@@ -230,6 +258,10 @@
         {
           "page": "Liquid-&-Gas-Declare",
           "title": "Liquid & Gas Declare"
+        },
+        {
+          "page": "Message-Spec",
+          "title": "Message Spec"
         },
         {
           "page": "Potion-Plates",
@@ -254,6 +286,10 @@
         {
           "page": "Suspicious-Delivery",
           "title": "Suspicious Delivery"
+        },
+        {
+          "page": "Teams",
+          "title": "Teams"
         },
         {
           "page": "Tools-Declare",

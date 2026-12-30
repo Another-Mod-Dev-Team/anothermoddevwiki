@@ -11,6 +11,8 @@ When several rules match the same menu, see **[Overlapping restrictions](Overlap
 
 GUI gating is **new in Another Stages** (not migrated from Utils / Library). Stage CRUD still comes from Library.
 
+> **Advanced message:** the `message` field also accepts a **MessageSpec object** (`{"target": ..., "distance": ..., "color": "#RRGGBB", "in": "chat|action_bar|title", "text": "lang.key"}`) and the Kube `.message(...)` verb accepts an `IskaLib.message()` builder — **since AS 1.1.0.0.0** (Library 1.16.0.0.0+). Legacy string form is unchanged. Full schema: [Message-Spec](#/iskandert-utilities/Message-Spec).
+
 `PlayerContainerEvent.Open` is not cancellable: **block open** and **force close** use the same `closeContainer()` path.
 
 ---

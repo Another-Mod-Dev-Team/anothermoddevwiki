@@ -161,6 +161,8 @@ Example (world init reloads optional mods only when loaded):
 
 Same format as [Suspicious Delivery](Suspicious-Delivery) messages:
 
+> **Schema owned by iska_lib `1.16.0.0.0+`** — full field reference: [Message-Spec](Message-Spec). Behavior change since Library `1.16.0.0.0`: `title` now sends real title packets (previously fell back to chat).
+
 ```json
 {
   "message": {

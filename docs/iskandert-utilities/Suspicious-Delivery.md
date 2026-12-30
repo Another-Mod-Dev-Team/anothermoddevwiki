@@ -10,6 +10,8 @@
 
 **Suspicious Delivery** (`iska_utils:suspicious_delivery`) is a consumable item that grants a random reward when used. Pack developers configure the loot table via datapack; obtaining (Wandering Trader drop and trade) is handled by the mod.
 
+> **Message schema:** the `message` action JSON (target/distance/color/in/text) is owned by **Iskandert's Library `1.16.0.0.0+`** — full field reference: [Message-Spec](Message-Spec). Utilities delegates to the Library implementation; the schema is unchanged. Behavior change since Library `1.16.0.0.0`: the `title` channel now sends real title packets (previously fell back to chat).
+
 ## Obtaining (vanilla integration)
 
 | Source | Behavior |

@@ -29,9 +29,10 @@ Server-side **stage lifecycle** APIs owned by Another Stages (when installed): K
 | Mutators | Call Library `StageRegistry` (hooks + JSON actions + `stageChanged` still run) |
 | `registerStage` | Adds id to **typed Tab suggestions** only — does **not** grant the stage |
 | `call_action` | Manually runs a **datapack** Stage Action by id — **JSON ONLY** (legacy verb on some older builds: `action`) |
+| Temporary / expiring stages | Handled in KubeJS via `server.scheduleInTicks` / `server.schedule` (RAM) or `persistentData` + `loggedIn`/`tick` (restart-safe) |
 | Client sync | S2C stage lists for JEI/UI; world mesh rebuild only if camouflage stage_block ids change |
 
-**Not here:** item/recipe/block/GUI restriction fields → [Stage-Items](Stage-Items) / [Stage-Recipes](Stage-Recipes) / [Stage-Blocks](Stage-Blocks) / [Stage-Guis](Stage-Guis). JSON action `if`/`delay`/`onCall` format → [Stage-Actions](Stage-Actions).
+**Not here:** item/recipe/block/GUI/dimension restriction fields → [Stage-Items](Stage-Items) / [Stage-Recipes](Stage-Recipes) / [Stage-Blocks](Stage-Blocks) / [Stage-Guis](Stage-Guis) / [Stage-Dimensions](Stage-Dimensions). Dimension stay-timer and max-visit **examples** live on [Stage-Dimensions — KubeJS](Stage-Dimensions#1-kubejs-preferred). JSON action `if`/`delay`/`onCall` format → [Stage-Actions](Stage-Actions).
 
 ---
 
@@ -151,6 +152,72 @@ Loaded by Library from any `data/<ns>/load/**` with matching type (alias `iska_u
 
 ---
 
+## Temporary and expiring stages (KubeJS)
+
+Another Stages and Iskandert's Library store stages as persistent flags (no built-in TTL field). Temporary or date-expiring stages are handled in KubeJS using the runtime mutators on `AnotherStages` together with KubeJS's scheduler or `persistentData`.
+
+| Approach | Survives restart? | Use for |
+|----------|-------------------|---------|
+| `server.scheduleInTicks(ticks, cb)` / `server.schedule(duration, cb)` | **No** (RAM only) | Short session timers (buffs, cooldowns) where a restart losing the timer is acceptable |
+| `player.persistentData` / `server.persistentData` + `loggedIn` / `tick` | **Yes** (saved in NBT) | Long durations, offline expiry, or real-date cutoffs (`Date.now()`) |
+
+### Short timer (in-memory, 1.21.1 and 26.1.2)
+
+Both `server.scheduleInTicks(ticks, cb)` and `server.schedule(duration, cb)` (e.g. `'30s'`, `'5m'`) exist on KubeJS 1.21.1 and 26.1.2 (`MinecraftEnvironmentKJS`). Keep the player's UUID rather than the `ServerPlayer` object so respawn/relog does not leave a stale reference:
+
+```js
+// server_scripts — grant a stage for 10 seconds (200 ticks)
+function grantTempStage(server, player, stage, ticks) {
+  const uuid = player.uuid
+  AnotherStages.addPlayerStage(player, stage)
+  server.scheduleInTicks(ticks, () => {
+    const p = server.getPlayer(uuid)
+    if (p) AnotherStages.removePlayerStage(p, stage)
+  })
+}
+```
+
+> **Restart caveat:** KubeJS scheduled callbacks live only in RAM, while the stage itself is saved to disk by Library. If the server or world restarts before the timer fires, the callback is lost and the stage remains active.
+
+### Restart-safe duration or real-date expiry (1.21.1 and 26.1.2)
+
+Save the expiration timestamp in `player.persistentData` (or `server.persistentData` for world stages) and check it on `PlayerEvents.loggedIn` and periodically on `PlayerEvents.tick` (or `ServerEvents.tick`). Use `Date.now()` for real calendar dates/times, or `player.level.gameTime` for in-game ticks.
+
+```js
+// server_scripts — restart-safe expiry (real time via Date.now())
+const TEMP_STAGE = 'trial_access'
+const EXPIRY_KEY = 'as_trial_until'
+
+// 1.21.1 CompoundTag.getLong returns long; 26.1.2 uses getLongOr(key, default)
+function readLong(tag, key) {
+  return typeof tag.getLongOr === 'function' ? tag.getLongOr(key, 0) : tag.getLong(key)
+}
+
+function grantUntil(player, untilEpochMs) {
+  player.persistentData.putLong(EXPIRY_KEY, untilEpochMs)
+  AnotherStages.addPlayerStage(player, TEMP_STAGE)
+}
+
+function checkExpiry(player) {
+  if (!player.persistentData.contains(EXPIRY_KEY)) return
+  const until = readLong(player.persistentData, EXPIRY_KEY)
+  if (Date.now() >= until) {
+    player.persistentData.remove(EXPIRY_KEY)
+    AnotherStages.removePlayerStage(player, TEMP_STAGE)
+  }
+}
+
+PlayerEvents.loggedIn(event => checkExpiry(event.player))
+
+PlayerEvents.tick(event => {
+  if (event.player.tickCount % 100 === 0) checkExpiry(event.player) // every 5s
+})
+```
+
+For a fixed calendar date, pass `Date.parse('2027-01-01T00:00:00Z')` to `grantUntil(player, ...)`. For a world stage, store the timestamp on `server.persistentData` and check it inside `ServerEvents.tick` using `AnotherStages.removeWorldStage(event.server.overworld(), stage)`.
+
+---
+
 ## Client stage sync / camouflage refresh
 
 | | |
@@ -182,4 +249,5 @@ Kube `registerStage` is script-side — rerun scripts / restart to re-apply afte
 - [Stage-Items](Stage-Items) — restriction fluent (`.logic*` / `.when` still valid)
 - [Stage-Generator](Stage-Generator)
 - [Stage-Blocks](Stage-Blocks) (`camouflage`)
+- [Stage-Dimensions](Stage-Dimensions) — `dimensionEntered` / `dimensionDenied` and stay-timer / visit examples
 

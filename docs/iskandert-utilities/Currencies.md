@@ -88,6 +88,10 @@ Shop-side: `/iska_utils_shop info` (counts), `/iska_utils_shop balance`, browse 
 
 Default icon uses the Library `null_coin` texture. Related: `iska_lib:iska_stage` (see stages docs / [Shop](Shop)).
 
+## Ember's Questing (optional, Library 1.16+)
+
+Same type ids as FTB: task / reward `iska_lib:iska_currency`. See [Home](Home) for fields (`currency`, `amount`, `consume` / `remove`).
+
 ## Related
 
 - [Shop](Shop) — categories, entries, editor, player/AutoShop GUI
