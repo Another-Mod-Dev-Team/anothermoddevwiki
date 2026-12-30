@@ -4,7 +4,7 @@ This directory allows you to create command macros that can be executed directly
 
 > **Mod version:** Macros exist in older releases. **`message` steps** in macro `do` lists (same improved text format as command items and Suspicious Delivery) require **`3.4.0.0.0+`**. See [Command-Items](Command-Items#message-action).
 
-Macros reload with `/reload`, `/reloader`, or `/iska_lib_dev reload`.
+Macros reload with `/reload` or `/iska_lib_dev reload`.
 
 ## Format
 

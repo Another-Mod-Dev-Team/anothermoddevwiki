@@ -2,7 +2,7 @@
 
 [← Home](Home)
 
-**Since Library `1.16.0.0.0`.** Shop teams and **team stages** still live in the Library. External team mods are optional providers.
+Shop teams and **team stages** live in the Library (external provider priority updated in **Library `1.16.0.0.0`**). External team mods are optional providers.
 
 ## What this system does
 
