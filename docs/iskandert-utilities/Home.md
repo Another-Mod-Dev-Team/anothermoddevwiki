@@ -132,7 +132,7 @@ Requires Ember's Text API at runtime. Ember already has its own `stage` task for
 
 ## Scripting
 
-Starting with version 3.0.0.0.0, configs are **datapacks**, not external scripts under KubeJS.
+Starting with version 3.0.0.0.0, external scripts are **datapacks**.
 
 All files are JSON. **Rule (Library `1.12.0.0.0+`):** `data/<any_namespace>/load/<any_subdir>/…` — namespace and folder under `load/` are free; loaders match the root **`type`**. Recommended folder names below are conventions only.
 
