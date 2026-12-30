@@ -2,7 +2,7 @@
 
 [← Home](Home)
 
-Shop teams and **team stages** live in the Library (external provider priority updated in **Library `1.16.0.0.0`**). External team mods are optional providers.
+Shop teams and **team stages** live in the Library (introduced with the Shop in **Utilities `1.23.0.0.0`**, moved to **Library `1.0.0.0.0`** on split, FTB Teams sync in **`1.1.0.0.0`**, external provider priority updated in **`1.16.0.0.0`**). External team mods are optional providers.
 
 ## What this system does
 

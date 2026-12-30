@@ -324,7 +324,7 @@ Detailed pages for developers:
 | Stage actions | [Stage-Actions (Another Stages)](#/another-stages/Stage-Actions) | Any `load/…` + type / `iska_lib:` alias: **Library `1.12.0.0.0+`** |
 | Liquid & Gas JSON (Library) | [Liquid-&-Gas-Declare](Liquid-&-Gas-Declare) | **Library `1.12.0.0.0+`** (`iska_lib:liquid` / `iska_lib:gas`; bootstrap paths in Library config) |
 | Tool AOE / Library tools | [Tools-Declare](Tools-Declare) | **Library `1.12.0.0.0+`** (`iska_lib:tools`; JSON creates `iska_lib:<id>` at startup; harvest via `incorrect_for_drops` tag; `durability` = max uses; Java binds any mod item) |
-| Teams | [Teams](Teams) | **Library** *(provider priority updated in `1.16.0.0.0`)* |
+| Teams | [Teams](Teams) | **Utilities `1.23.0.0.0+`** / **Library `1.0.0.0.0+`** *(FTB Teams `1.1.0.0.0+`; provider priority `1.16.0.0.0+`)* |
 | Claims (admin + external respect) | [Claims](Claims) | **Library `1.16.0.0.0+`** |
 | Potion plates | [Potion-Plates](Potion-Plates) | any `load/…` + type; startup uses Library `bootstrap.datapack_paths`; new plate ids need restart |
 | Shop | [Shop](Shop) | **3.12.0.0.0+** for namespaced types / tags / AutoShop fluid·gas·RF / command·stage ([Shop](Shop#since-3120000--typed-entries-tags-autoshop-fluidgasrf-commandstage)); legacy bare `item` still loads |
